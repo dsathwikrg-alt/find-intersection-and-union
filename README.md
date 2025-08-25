@@ -1,47 +1,31 @@
 # find-intersection-and-union
 Write a code that finds both Intersection and Union of given Lists or Sets
 
-Second Implementation:
+Sets are unordered and deduplicated. So “order-preserving union/intersection” (what we did for lists) doesn’t apply.
 
-import ast
-from typing import List, Any
+If you switch to sets, you should use the built-in set operations:
 
-def union_ordered(a: List[Any], b: List[Any]) -> List[Any]:
-    """Unique elements, keeping first appearance order across a then b."""
-    out: List[Any] = []
-    seen = set()
-    for x in a:
-        if x not in seen:
-            out.append(x)
-            seen.add(x)
-    for x in b:
-        if x not in seen:
-            out.append(x)
-            seen.add(x)
-    return out
+# given
+set1 = {1, 2, 1, 3}   # becomes {1, 2, 3}
+set2 = {4, 2, 3}
 
-def intersection_ordered(a: List[Any], b: List[Any]) -> List[Any]:
-    """Unique elements that appear in both, ordered by first appearance in a."""
-    out: List[Any] = []
-    seen = set()
-    bset = set(b)
-    for x in a:
-        if x in bset and x not in seen:
-            out.append(x)
-            seen.add(x)
-    return out
+# mathematical results (no order guaranteed)
+union_set = set1 | set2              # {1, 2, 3, 4}
+inter_set  = set1 & set2             # {2, 3}
+diff_set   = set1 - set2             # {1}
+symdiff    = set1 ^ set2             # {1, 4}
 
-def main():
-    user_input_1 = input("Enter the List 1 elements (e.g. [1,2,1,3]): ")
-    user_input_2 = input("Enter the List 2 elements (e.g. [4,2,3]): ")
-    list1 = ast.literal_eval(user_input_1)
-    list2 = ast.literal_eval(user_input_2)
 
-    uni = union_ordered(list1, list2)
-    inter = intersection_ordered(list1, list2)
+If you need order in the output, don’t rely on sets. Either:
 
-    print(f"Union: {uni}")
-    print(f"Intersection: {inter}")
+keep your list logic (scan list1 + list2 with a seen set), or
 
-if __name__ == "__main__":
-    main()
+compute the set result and then sort it for deterministic order:
+
+sorted_union = sorted(set1 | set2)
+sorted_inter = sorted(set1 & set2)
+
+
+If you care about multiplicity (how many times items appear), sets won’t work; use collections.Counter (multiset) instead.
+
+Note: sets only hold hashable elements (no inner lists/dicts).
